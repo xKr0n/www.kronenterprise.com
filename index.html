@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KRONENTERPRISE</title>
+    <meta name="description" content="Power came with sacrifice." />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        /* ============================
+                   GLOBAL RESET & BASE
+                ============================ */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #000000;
+            color: #f5f5f5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+            width: 100vw;
+        }
+
+        ::selection {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+
+        /* ============================
+                   FIXED CINEMATIC BACKDROP
+                ============================ */
+        #video-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Master atmospheric lighting grade */
+        .cinematic-vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+            background: 
+                radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 75%, rgba(0,0,0,0.92) 100%),
+                linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.55) 50%, rgba(0,0,0,0.95) 100%);
+            transition: opacity 0.1s linear;
+        }
+
+        /* ============================
+                   LOADING SCREEN
+                ============================ */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 1.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        #loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-text {
+            font-size: clamp(1.8rem, 5vw, 4.5rem);
+            font-weight: 200;
+            letter-spacing: 0.6em;
+            text-transform: uppercase;
+            color: #ffffff;
+            animation: pulseLoader 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+            opacity: 0.8;
+        }
+
+        @keyframes pulseLoader {
+            0%, 100% { opacity: 0.3; transform: scale(0.98); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        /* ============================
+                   NAVIGATION
+                ============================ */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 2.5rem 4rem;
+            z-index: 100;
+            mix-blend-mode: difference;
+            pointer-events: none;
+        }
+
+        header nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1600px;
+            margin: 0 auto;
+            pointer-events: auto;
+        }
+
+        header nav a {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 400;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            position: relative;
+            padding-bottom: 2px;
+            transition: opacity 0.3s ease;
+        }
+
+        header nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: #ffffff;
+            transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        header nav a:hover::after {
+            width: 100%;
+        }
+
+        header nav a:hover {
+            opacity: 0.6;
+        }
+
+        header nav h1 {
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            font-weight: 300;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: #ffffff;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* ============================
+                   HERO SECTION
+                ============================ */
+        .hero {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            background: transparent;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 0 2rem;
+            max-width: 1000px;
+            margin-top: 3rem;
+        }
+
+        .hero-content p {
+            font-size: clamp(1.1rem, 2.5vw, 2rem);
+            font-weight: 200;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 3.5rem;
+            opacity: 0;
+            animation: fadeUp 1.8s cubic-bezier(0.16, 1, 0.3, 1) 1.6s forwards;
+        }
+
+        .hero-content .scroll {
+            font-size: 0.7rem;
+            font-weight: 300;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.4);
+            cursor: default;
+            animation: floatScroll 2.6s ease-in-out infinite, fadeUp 1.8s cubic-bezier(0.16, 1, 0.3, 1) 2.2s forwards;
+            opacity: 0;
+            display: inline-block;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(25px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes floatScroll {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(6px); }
+        }
+
+        /* ============================
+                   SEAMLESS DOCUMENT FLOW
+                ============================ */
+        .page-container {
+            position: relative;
+            z-index: 3;
+            width: 100vw;
+            background: linear-gradient(
+                to bottom,
+                rgba(0, 0, 0, 0.05) 0%,
+                rgba(0, 0, 0, 0.55) 15%,
+                rgba(0, 0, 0, 0.92) 30%,
+                #000000 45%,
+                #000000 100%
+            );
+        }
+
+        section {
+            position: relative;
+            width: 100%;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 10rem 4rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .section-number {
+            font-size: 0.7rem;
+            font-weight: 400;
+            letter-spacing: 0.2em;
+            color: rgba(255, 255, 255, 0.25);
+            display: block;
+            margin-bottom: 2rem;
+        }
+
+        h2 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 300;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #ffffff;
+            margin-bottom: 2.5rem;
+            line-height: 1.1;
+        }
+
+        p {
+            font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+            font-weight: 300;
+            line-height: 1.85;
+            color: rgba(255, 255, 255, 0.72);
+            letter-spacing: 0.03em;
+        }
+
+        /* ============================
+                   ABOUT SECTION
+                ============================ */
+        .about {
+            padding-top: 14rem;
+            padding-bottom: 12rem;
+        }
+
+        .about p {
+            max-width: 750px;
+        }
+
+        /* ============================
+                   QUOTE SECTIONS
+                ============================ */
+        .quote {
+            padding: 7rem 4rem;
+            text-align: center;
+            max-width: 100%;
+        }
+
+        .quote h2 {
+            font-size: clamp(2.2rem, 6.5vw, 5.2rem);
+            font-weight: 200;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #ffffff;
+            margin-bottom: 0;
+            line-height: 1.2;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .quote h2.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .quote:nth-child(even) h2 {
+            font-weight: 300;
+            letter-spacing: 0.2em;
+        }
+
+        /* ============================
+                   SERVICES SECTION
+                ============================ */
+        .services {
+            padding-top: 12rem;
+            padding-bottom: 14rem;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 4rem;
+            margin-top: 4rem;
+        }
+
+        .service-item {
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: 2.5rem;
+            opacity: 0;
+            transform: translateY(35px);
+            transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .service-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .service-item h3 {
+            font-size: 1.15rem;
+            font-weight: 400;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #ffffff;
+            margin-bottom: 1rem;
+        }
+
+        .service-item p {
+            font-size: 0.95rem;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.55);
+            line-height: 1.75;
+        }
+
+        /* ============================
+                   FOOTER
+                ============================ */
+        footer {
+            padding: 4rem 4rem 6rem;
+            text-align: center;
+            max-width: 1300px;
+            margin: 0 auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        footer p {
+            font-size: 0.7rem;
+            font-weight: 300;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* ============================
+                   CUSTOM SCROLLBAR
+                ============================ */
+        ::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* ============================
+                   RESPONSIVE DESIGN
+                ============================ */
+        @media (max-width: 1024px) {
+            header { padding: 2rem 2.5rem; }
+            section { padding: 8rem 2.5rem; }
+            footer { padding: 3rem 2.5rem 5rem; }
+        }
+
+        @media (max-width: 768px) {
+            header { padding: 1.5rem 1.5rem; }
+            header nav a { font-size: 0.65rem; }
+            header nav h1 { font-size: 0.85rem; letter-spacing: 0.25em; }
+            section { padding: 6rem 1.5rem; }
+            .about { padding-top: 10rem; padding-bottom: 8rem; }
+            .quote { padding: 5rem 1.5rem; }
+            .services { padding-top: 8rem; padding-bottom: 10rem; }
+            .services-grid { gap: 3rem; }
+            footer { padding: 3rem 1.5rem 4rem; }
+        }
+
+        /* ============================
+                   CINEMATIC FILM GRAIN
+                ============================ */
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9998;
+            pointer-events: none;
+            opacity: 0.018;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 256px 256px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ============================
+    CINEMATIC FILM GRAIN LAYER
+    ============================ -->
+    <div class="noise-overlay" aria-hidden="true"></div>
+
+    <!-- ============================
+    FIXED VIDEO BACKGROUND
+    ============================ -->
+    <video id="video-background" autoplay muted loop playsinline preload="auto">
+        <source src="logo.mp4" type="video/mp4" />
+    </video>
+
+    <!-- ============================
+    CINEMATIC LIGHTING VIGNETTE
+    ============================ -->
+    <div class="cinematic-vignette" id="cinematicVignette"></div>
+
+    <!-- ============================
+    LOADING SCREEN
+    ============================ -->
+    <div id="loader">
+        <div class="loader-text">KRONENTERPRISE</div>
+    </div>
+
+    <!-- ============================
+    NAVIGATION
+    ============================ -->
+    <header>
+        <nav>
+            <a href="#about">About</a>
+            <h1>KRONENTERPRISE</h1>
+            <a href="#services">Services</a>
+        </nav>
+    </header>
+
+    <!-- ============================
+    HERO SECTION
+    ============================ -->
+    <section class="hero" id="top">
+        <div class="hero-content">
+            <p>Power came with sacrifice.</p>
+            <div class="scroll">Scroll to Enter</div>
+        </div>
+    </section>
+
+    <!-- ============================
+    MASTER PAGE CONTAINER (Seamless gradient blend to absolute black)
+    ============================ -->
+    <div class="page-container">
+
+        <!-- ABOUT -->
+        <section id="about" class="about">
+            <div class="container">
+                <span class="section-number">01</span>
+                <h2>About</h2>
+                <p>
+                    KronEnterprise is built upon discipline, precision, vision and relentless ambition.
+                    We operate at the intersection of strategy, intelligence, and execution —
+                    where power is not displayed, but quietly known.
+                </p>
+            </div>
+        </section>
+
+        <!-- QUOTES -->
+        <section class="quote">
+            <h2 class="reveal">I RULE</h2>
+        </section>
+        <section class="quote">
+            <h2 class="reveal">I'VE SURVIVED DEATH</h2>
+        </section>
+        <section class="quote">
+            <h2 class="reveal">I DON'T SHOW WEAKNESS</h2>
+        </section>
+        <section class="quote">
+            <h2 class="reveal">POWER CAME WITH SACRIFICE</h2>
+        </section>
+
+        <!-- SERVICES -->
+        <section id="services" class="services">
+            <div class="container">
+                <span class="section-number">02</span>
+                <h2>Services</h2>
+                <div class="services-grid">
+                    <div class="service-item reveal-item">
+                        <h3>Strategic Command</h3>
+                        <p>High-level planning, risk architecture, and operational sovereignty for those who operate beyond the visible spectrum.</p>
+                    </div>
+                    <div class="service-item reveal-item">
+                        <h3>Intelligence &amp; Analysis</h3>
+                        <p>Deep reconnaissance, pattern recognition, and data synthesis — turning noise into actionable certainty.</p>
+                    </div>
+                    <div class="service-item reveal-item">
+                        <h3>Executive Protection</h3>
+                        <p>Total security architecture. Physical, digital, and operational layers engineered for absolute resilience.</p>
+                    </div>
+                    <div class="service-item reveal-item">
+                        <h3>Private Holdings</h3>
+                        <p>Asset management, confidential acquisitions, and portfolio fortification across global jurisdictions.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            <p>KRONENTERPRISE &nbsp;·&nbsp; All rights reserved &nbsp;·&nbsp; 2025</p>
+        </footer>
+
+    </div>
+
+    <!-- ============================
+    ENGINEERED JAVASCRIPT
+    ============================ -->
+    <script>
+        (function() {
+            'use strict';
+
+            // ———— LOADER DISMISSAL ————
+            const loader = document.getElementById('loader');
+
+            function hideLoader() {
+                loader.classList.add('hidden');
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                }, 1500);
+            }
+
+            let loaderTimeout = setTimeout(hideLoader, 4000);
+
+            window.addEventListener('load', function() {
+                clearTimeout(loaderTimeout);
+                setTimeout(hideLoader, 300);
+            });
+
+            // ———— VIDEO FALLBACK HANDLER ————
+            const video = document.getElementById('video-background');
+            video.addEventListener('error', function() {
+                console.warn('Video failed to load — falling back to pure cinematic black.');
+            });
+
+            // ———— SEAMLESS SCROLL GRADIENT TRANSITION ————
+            const vignette = document.getElementById('cinematicVignette');
+
+            function updateVignette() {
+                const scrollY = window.scrollY;
+                const vh = window.innerHeight;
+
+                // Ultra-wide smooth scaling ratio spanning across the page scroll
+                const progress = Math.min(1, Math.max(0, scrollY / (vh * 2.2)));
+                const eased = 1 - Math.pow(1 - progress, 2.4);
+
+                // Initial lighting grade vs deep cinematic black
+                const baseOpacity = 0;
+                const targetOpacity = 0.88;
+                const currentOpacity = baseOpacity + (targetOpacity - baseOpacity) * eased;
+
+                vignette.style.opacity = currentOpacity;
+            }
+
+            let ticking = false;
+            window.addEventListener('scroll', function() {
+                if (!ticking) {
+                    window.requestAnimationFrame(function() {
+                        updateVignette();
+                        ticking = false;
+                    });
+                    ticking = true;
+                }
+            }, { passive: true });
+
+            updateVignette();
+            window.addEventListener('resize', updateVignette);
+
+            // ———— HIGH-END INTERSECTION OBSERVER FOR REVEALS ————
+            const revealElements = document.querySelectorAll('.reveal, .reveal-item');
+
+            if (revealElements.length > 0) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                        }
+                    });
+                }, {
+                    threshold: 0.2,
+                    rootMargin: '0px 0px -50px 0px'
+                });
+
+                revealElements.forEach(el => observer.observe(el));
+            }
+
+            // ———— CINEMATIC HERO PARALLAX & FADE ————
+            const heroContent = document.querySelector('.hero-content');
+            const heroHeight = window.innerHeight;
+
+            window.addEventListener('scroll', function() {
+                const scrollY = window.scrollY;
+
+                if (scrollY <= heroHeight) {
+                    const progress = scrollY / heroHeight;
+                    heroContent.style.opacity = Math.max(0, 1 - progress * 1.3);
+                    heroContent.style.transform = `translateY(${progress * 35}px)`;
+                } else {
+                    heroContent.style.opacity = 0;
+                }
+            }, { passive: true });
+
+            // ———— SMOOTH INTERNAL ANCHOR NAVIGATION ————
+            document.querySelectorAll('header nav a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    const target = document.querySelector(targetId);
+                    if (target) {
+                        const offset = 80;
+                        const targetPosition = target.getBoundingClientRect().top + window.scrollY - offset;
+                        window.scrollTo({
+                            top: targetPosition,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+
+            console.log('KRONENTERPRISE · cinematic architecture initialized');
+        })();
+    </script>
+
+</body>
+</html>
